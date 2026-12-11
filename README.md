@@ -58,8 +58,8 @@ Member(보호자) 1 ── N Reservation(예약) N ── 1 TimeSlot(진료 시�
 ## 실행
 
 ```bash
-gradle bootRun   # http://localhost:8080
-gradle test
+./gradlew bootRun   # http://localhost:8080
+./gradlew test
 ```
 
 ## 진행 계획

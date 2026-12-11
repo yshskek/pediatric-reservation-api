@@ -53,8 +53,9 @@ src/main/java/com/yshskek/reservation/
 ## 빌드와 테스트
 
 - Java 21, Spring Boot 3.4.1, Gradle 8.14.3
-- 저장소에 Gradle Wrapper가 아직 없습니다. 로컬에서 처음 열 때 `gradle wrapper --gradle-version 8.14.3`로 만들어 커밋하면 좋습니다. 만든 뒤에는 `.github/workflows/ci.yml`도 `./gradlew build`를 쓰도록 바꿔 주세요.
-- 테스트: `gradle test` (또는 Wrapper 생성 후 `./gradlew test`)
+- Gradle Wrapper(8.14.3)가 있습니다. 로컬과 CI 모두 `./gradlew`를 씁니다.
+- 테스트: `./gradlew test`
+- Windows에서 clone할 때 "Filename too long"이 나면 `git config --global core.longpaths true`를 먼저 실행합니다.
 - DB: 개발·테스트는 H2 인메모리(`MODE=PostgreSQL`), 3주차에 PostgreSQL로 바꿀 예정입니다.
 - 현재 테스트 14개가 모두 통과합니다(TimeSlot 단위 4, 예약 서비스 통합 7, MockMvc API 흐름 3).
 
