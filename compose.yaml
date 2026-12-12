@@ -3,6 +3,7 @@
 # DB만(앱은 ./gradlew bootRun으로 실행할 때): docker compose up -d db
 services:
   app:
+    image: ghcr.io/yshskek/pediatric-reservation-api:latest
     build: .
     restart: ${RESTART_POLICY:-no}
     environment:

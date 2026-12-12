@@ -42,3 +42,32 @@ jobs:
         with:
           name: test-report
           path: build/reports/tests/test
+
+  # 테스트를 통과한 main만 이미지로 만들어 올린다. EC2 서버가 이 이미지를 받아 간다.
+  image:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency: image
+    env:
+      IMAGE: ghcr.io/yshskek/pediatric-reservation-api
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker compose build app
+
+      - name: Check that the image starts
+        run: |
+          docker compose up -d --no-build
+          curl -sS --retry 30 --retry-delay 2 --retry-all-errors localhost:8080/api/members/1/reservations | grep MEMBER_NOT_FOUND || { docker compose logs app; exit 1; }
+
+      - name: Push image
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:latest" "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
