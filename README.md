@@ -14,7 +14,7 @@
 ## 기술 스택
 
 - Java 21, Spring Boot 3.4, Spring Data JPA
-- H2 (개발·테스트), PostgreSQL (배포 예정)
+- H2 (간단한 로컬 실행), PostgreSQL 17 (CI 테스트, Docker Compose)
 - JUnit 5, MockMvc
 - GitHub Actions (CI)
 
@@ -62,6 +62,20 @@ Member(보호자) 1 ── N Reservation(예약) N ── 1 TimeSlot(진료 시�
 ./gradlew test
 ```
 
+기본은 H2 인메모리 DB라서 서버를 끄면 데이터가 사라집니다. PostgreSQL로 실행하려면 Docker를 켜고 `postgres` 프로필을 씁니다.
+
+```bash
+docker compose up -d
+./gradlew bootRun --args='--spring.profiles.active=postgres'
+```
+
+PostgreSQL에서 테스트할 때는 테스트 전용 DB를 씁니다. 동시성 테스트가 끝나면 모든 테이블을 비우기 때문에, 개발용 DB로 돌리면 데이터가 지워집니다.
+
+```bash
+docker compose exec db createdb -U reservation reservation_test   # 처음 한 번만
+SPRING_PROFILES_ACTIVE=postgres DB_URL=jdbc:postgresql://localhost:5432/reservation_test ./gradlew test
+```
+
 ## 진행 계획
 
 - [x] **1주차** 기본 예약 API, 도메인 규칙, 단위·통합 테스트, CI
@@ -107,3 +121,7 @@ Member(보호자) 1 ── N Reservation(예약) N ── 1 TimeSlot(진료 시�
 - 처음 측정에서는 예열이 부족해 낙관적 락이 약 53ms로 실제보다 느리게 나왔습니다. 예열과 반복을 늘려 다시 쟀습니다.
 
 **선택**: 비관적 락을 유지합니다. 속도가 가장 빨라서가 아니라, 재시도 코드가 필요 없고 정원 규칙을 `TimeSlot.reserveSeat()` 한 곳에 둘 수 있기 때문입니다. 마감된 진료 시간에 요청이 몰려 락 대기가 문제가 되면 원자적 UPDATE를 먼저 검토합니다.
+
+### 3. H2에서 통과한 락이 PostgreSQL에서도 동작하는지 확인
+
+락은 DB마다 동작이 다를 수 있어, H2에서 통과한 테스트만으로는 배포할 DB에서도 안전하다고 할 수 없었습니다. PostgreSQL 17에서 전체 테스트 18개를 3번 돌려 모두 통과했습니다. 예약의 락을 일부러 빼면 정원 10명에 96건이 예약되어 테스트가 실패하는 것도 확인했습니다. CI도 PostgreSQL로 테스트합니다.

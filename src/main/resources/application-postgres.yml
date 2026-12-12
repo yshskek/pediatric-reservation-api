@@ -1,0 +1,14 @@
+# SPRING_PROFILES_ACTIVE=postgres 일 때 application.yml 위에 덮어쓴다.
+# 기본값은 compose.yaml의 로컬 DB이고, 배포할 때는 환경 변수로 바꾼다.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/reservation}
+    username: ${DB_USERNAME:reservation}
+    password: ${DB_PASSWORD:reservation}
+  jpa:
+    hibernate:
+      # shortcut: update는 컬럼 삭제나 타입 변경을 반영하지 못한다. 운영 데이터가 생기면 Flyway로 바꾼다.
+      ddl-auto: update
+  h2:
+    console:
+      enabled: false

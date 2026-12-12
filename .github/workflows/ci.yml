@@ -8,6 +8,19 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_DB: reservation
+          POSTGRES_USER: reservation
+          POSTGRES_PASSWORD: reservation
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reservation"
+          --health-interval 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -20,6 +33,8 @@ jobs:
 
       - name: Build and test
         run: ./gradlew build --no-daemon
+        env:
+          SPRING_PROFILES_ACTIVE: postgres
 
       - name: Upload test report
         if: always()
