@@ -16,7 +16,7 @@
 - Java 21, Spring Boot 3.4, Spring Data JPA
 - H2 (간단한 로컬 실행), PostgreSQL 17 (CI 테스트, Docker Compose)
 - JUnit 5, MockMvc
-- GitHub Actions (CI)
+- Docker, GitHub Actions (CI/CD), GHCR, AWS EC2
 
 ## 도메인
 
@@ -97,6 +97,27 @@ EC2(t3.small, Ubuntu 24.04)에서 같은 `compose.yaml`로 앱과 PostgreSQL을 
 ```bash
 ssh -i <키 파일> -N -L 8081:localhost:8080 ubuntu@<서버 주소>   # http://localhost:8081
 ```
+
+### 자동 배포
+
+```
+main에 push → 테스트(PostgreSQL) → 이미지 빌드 → 이미지가 켜지는지 확인 → GHCR에 올리기
+EC2: 2분마다 GHCR 확인 → 새 이미지가 있으면 받아서 앱만 다시 실행
+```
+
+GitHub가 서버에 접속하는 대신 서버가 이미지를 받아 갑니다. SSH를 관리자 IP에만 열어 둔 채로 배포할 수 있고, 서버 키를 GitHub에 저장하지 않아도 됩니다. 서버가 꺼져 있을 때 push해도 다음에 켜면 최신 이미지를 받습니다.
+
+서버에는 `compose.yaml`과 `deploy/`를 `~/app`에 두고 한 번만 설치합니다. 이 파일들을 바꾸면 서버에도 직접 복사해야 합니다.
+
+```bash
+sudo cp deploy/reservation-deploy.* /etc/systemd/system/
+sudo systemctl enable --now reservation-deploy.timer
+journalctl -u reservation-deploy   # 배포 기록
+```
+
+이전 버전으로 되돌리려면 서버에서 타이머를 멈춘 뒤(`sudo systemctl disable --now reservation-deploy.timer`), `compose.yaml`의 이미지 태그를 `latest` 대신 커밋 해시로 바꾸고 `docker compose up -d --no-build`를 실행합니다.
+
+### 배포 확인
 
 배포한 서버에서 정원 10명에 예약 요청 100개를 동시에 보내 10건만 성공하는 것과, 서버를 재부팅해도 예약이 남는 것을 확인했습니다.
 

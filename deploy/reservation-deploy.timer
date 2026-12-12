@@ -1,0 +1,10 @@
+# 서버가 켜지고 1분 뒤에 한 번, 그 뒤로는 2분마다 새 이미지를 확인한다.
+[Unit]
+Description=Check for a new pediatric-reservation-api image
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target
