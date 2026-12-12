@@ -62,10 +62,19 @@ Member(보호자) 1 ── N Reservation(예약) N ── 1 TimeSlot(진료 시�
 ./gradlew test
 ```
 
-기본은 H2 인메모리 DB라서 서버를 끄면 데이터가 사라집니다. PostgreSQL로 실행하려면 Docker를 켜고 `postgres` 프로필을 씁니다.
+기본은 H2 인메모리 DB라서 서버를 끄면 데이터가 사라집니다.
+
+Docker가 있으면 Java 없이도 앱과 PostgreSQL을 함께 실행할 수 있습니다. 데이터는 볼륨에 남습니다.
 
 ```bash
-docker compose up -d
+docker compose up -d --build   # http://localhost:8080
+docker compose stop            # 끄기
+```
+
+개발 중에는 DB만 Docker로 띄우고 앱은 Gradle로 실행합니다.
+
+```bash
+docker compose up -d db
 ./gradlew bootRun --args='--spring.profiles.active=postgres'
 ```
 

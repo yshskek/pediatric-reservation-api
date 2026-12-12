@@ -1,5 +1,18 @@
-# 로컬 개발용 PostgreSQL. 실행: docker compose up -d
+# 로컬 실행용.
+# 앱과 DB 함께: docker compose up -d --build
+# DB만(앱은 ./gradlew bootRun으로 실행할 때): docker compose up -d db
 services:
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/reservation
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy # DB가 접속을 받을 때까지 기다렸다가 앱을 켠다.
+
   db:
     image: postgres:17
     environment:
@@ -10,6 +23,10 @@ services:
       - "127.0.0.1:5432:5432" # 내 PC에서만 접속할 수 있다.
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "reservation"]
+      interval: 2s
+      retries: 30
 
 volumes:
   db-data:

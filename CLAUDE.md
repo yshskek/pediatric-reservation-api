@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 1주차 | Spring Boot + JPA 기본 예약 API, 도메인 규칙, 테스트, CI | **완료** (2026-12-11) |
 | 2주차 | 동시 예약 문제를 테스트로 재현 → 해결, 방식별 비교 | **완료** (2026-12-12) |
-| 3주차 | PostgreSQL, Docker, EC2 배포, GitHub Actions 자동 배포 | 진행 중 (PostgreSQL 전환 완료 / Docker 이미지, EC2, 자동 배포 남음) |
+| 3주차 | PostgreSQL, Docker, EC2 배포, GitHub Actions 자동 배포 | 진행 중 (PostgreSQL 전환, Docker 이미지 완료 / EC2, 자동 배포 남음) |
 
 ### 2주차 진행 방향
 
@@ -56,7 +56,7 @@ src/main/java/com/yshskek/reservation/
 - Gradle Wrapper(8.14.3)가 있습니다. 로컬과 CI 모두 `./gradlew`를 씁니다.
 - 테스트: `./gradlew test`
 - Windows에서 clone할 때 "Filename too long"이 나면 `git config --global core.longpaths true`를 먼저 실행합니다.
-- DB: 기본은 H2 인메모리(`MODE=PostgreSQL`)이고, `postgres` 프로필을 켜면 PostgreSQL 17을 씁니다(`compose.yaml`). CI는 PostgreSQL로 테스트합니다.
+- DB: 기본은 H2 인메모리(`MODE=PostgreSQL`)이고, `postgres` 프로필을 켜면 PostgreSQL 17을 씁니다(`docker compose up -d db`). 앱까지 함께 띄우려면 `docker compose up -d --build`를 씁니다. CI는 PostgreSQL로 테스트합니다.
 - PostgreSQL로 테스트할 때는 `DB_URL`로 `reservation_test` DB를 지정합니다. 동시성 테스트가 모든 테이블을 비우므로 개발용 `reservation` DB로 돌리지 마세요.
 - 현재 테스트 18개가 모두 통과합니다(TimeSlot 단위 4, 예약 서비스 통합 7, 동시성 4, MockMvc API 흐름 3).
 
