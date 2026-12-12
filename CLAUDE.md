@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 1주차 | Spring Boot + JPA 기본 예약 API, 도메인 규칙, 테스트, CI | **완료** (2026-12-11) |
 | 2주차 | 동시 예약 문제를 테스트로 재현 → 해결, 방식별 비교 | **완료** (2026-12-12) |
-| 3주차 | PostgreSQL, Docker, EC2 배포, GitHub Actions 자동 배포 | 진행 중 (PostgreSQL 전환, Docker 이미지, EC2 수동 배포 완료 / 자동 배포 남음) |
+| 3주차 | PostgreSQL, Docker, EC2 배포, GitHub Actions 자동 배포 | **완료** (2026-12-13) |
 
 ### 2주차 진행 방향
 
@@ -59,6 +59,12 @@ src/main/java/com/yshskek/reservation/
 - DB: 기본은 H2 인메모리(`MODE=PostgreSQL`)이고, `postgres` 프로필을 켜면 PostgreSQL 17을 씁니다(`docker compose up -d db`). 앱까지 함께 띄우려면 `docker compose up -d --build`를 씁니다. CI는 PostgreSQL로 테스트합니다.
 - PostgreSQL로 테스트할 때는 `DB_URL`로 `reservation_test` DB를 지정합니다. 동시성 테스트가 모든 테이블을 비우므로 개발용 `reservation` DB로 돌리지 마세요.
 - 현재 테스트 18개가 모두 통과합니다(TimeSlot 단위 4, 예약 서비스 통합 7, 동시성 4, MockMvc API 흐름 3).
+
+## 배포
+
+- `main`에 push하면 CI가 이미지를 GHCR에 올리고, EC2 서버가 2분마다 확인해 스스로 받아 갑니다(`deploy/`). 실패하는 코드를 `main`에 올리지 마세요.
+- `compose.yaml`과 `deploy/`는 서버에 자동으로 반영되지 않습니다. 바꾸면 서버의 `~/app`에 직접 복사해야 합니다.
+- 서버는 비용 때문에 필요할 때만 켭니다. 켤 때마다 주소가 바뀝니다. 로그인 기능이 없으니 8080 포트를 공개하지 마세요.
 
 ## 커밋 규칙
 
