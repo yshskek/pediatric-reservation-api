@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 1주차 | Spring Boot + JPA 기본 예약 API, 도메인 규칙, 테스트, CI | **완료** (2026-12-11) |
 | 2주차 | 동시 예약 문제를 테스트로 재현 → 해결, 방식별 비교 | **완료** (2026-12-12) |
-| 3주차 | PostgreSQL, Docker, EC2 배포, GitHub Actions 자동 배포 | 진행 중 (PostgreSQL 전환, Docker 이미지 완료 / EC2, 자동 배포 남음) |
+| 3주차 | PostgreSQL, Docker, EC2 배포, GitHub Actions 자동 배포 | 진행 중 (PostgreSQL 전환, Docker 이미지, EC2 수동 배포 완료 / 자동 배포 남음) |
 
 ### 2주차 진행 방향
 

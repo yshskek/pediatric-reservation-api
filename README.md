@@ -85,6 +85,21 @@ docker compose exec db createdb -U reservation reservation_test   # 처음 한 �
 SPRING_PROFILES_ACTIVE=postgres DB_URL=jdbc:postgresql://localhost:5432/reservation_test ./gradlew test
 ```
 
+## 배포 (AWS EC2)
+
+EC2(t3.small, Ubuntu 24.04)에서 같은 `compose.yaml`로 앱과 PostgreSQL을 실행합니다.
+
+- 아직 로그인 기능이 없어 API를 인터넷에 공개하지 않습니다. 보안 그룹은 SSH만, 관리자 IP에서만 허용합니다.
+- 앱과 DB는 서버 안(`127.0.0.1`)에서만 접속을 받고, 외부에서는 SSH 터널로 접속합니다.
+- 서버의 `.env`에 `DB_PASSWORD`와 `RESTART_POLICY=unless-stopped`를 둡니다. 이 파일은 저장소에 올리지 않습니다.
+- 비용을 줄이려고 필요할 때만 서버를 켭니다. 서버를 켜면 앱과 DB가 자동으로 실행됩니다.
+
+```bash
+ssh -i <키 파일> -N -L 8081:localhost:8080 ubuntu@<서버 주소>   # http://localhost:8081
+```
+
+배포한 서버에서 정원 10명에 예약 요청 100개를 동시에 보내 10건만 성공하는 것과, 서버를 재부팅해도 예약이 남는 것을 확인했습니다.
+
 ## 진행 계획
 
 - [x] **1주차** 기본 예약 API, 도메인 규칙, 단위·통합 테스트, CI
