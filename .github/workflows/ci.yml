@@ -59,6 +59,8 @@ jobs:
 
       - name: Build image
         run: docker compose build app
+        env:
+          BUILDX_NO_DEFAULT_ATTESTATIONS: 1 # 부가 정보 없이 이미지 하나만 만든다.
 
       - name: Check that the image starts
         run: |
@@ -66,8 +68,10 @@ jobs:
           curl -sS --retry 30 --retry-delay 2 --retry-all-errors localhost:8080/api/members/1/reservations | grep MEMBER_NOT_FOUND || { docker compose logs app; exit 1; }
 
       - name: Push image
+        shell: bash # pipefail을 켜서 docker push 실패가 tee에 가려지지 않게 한다.
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker tag "$IMAGE:latest" "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:latest"
+          for tag in "${{ github.sha }}" latest; do
+            docker push "$IMAGE:$tag" 2>&1 | tee push.log || { echo "::error::$(tail -n 1 push.log)"; exit 1; }
+          done

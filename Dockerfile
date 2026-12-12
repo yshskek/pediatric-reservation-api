@@ -6,6 +6,8 @@ RUN --mount=type=cache,target=/root/.gradle ./gradlew bootJar --no-daemon
 
 # 2단계: 실행에 필요한 JRE와 jar만 담는다.
 FROM eclipse-temurin:21-jre
+# GHCR이 이 이미지를 GitHub 저장소와 연결하는 데 쓴다.
+LABEL org.opencontainers.image.source=https://github.com/yshskek/pediatric-reservation-api
 WORKDIR /app
 # 컨테이너 기본 시간대는 UTC라서, 예약 생성 시각이 한국 시간으로 남도록 바꾼다.
 ENV TZ=Asia/Seoul
