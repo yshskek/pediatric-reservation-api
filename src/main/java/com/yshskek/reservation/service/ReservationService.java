@@ -33,15 +33,14 @@ public class ReservationService {
     /**
      * 진료 시간 한 칸을 예약한다.
      *
-     * 지금은 일반 조회로 TimeSlot을 읽고 남은 자리를 확인한 뒤 증가시킨다.
-     * 두 요청이 같은 reservedCount를 동시에 읽으면 둘 다 통과해 정원을 넘길 수 있다.
-     * (2주차: 동시 요청 테스트로 이 문제를 재현하고 락으로 해결할 예정)
+     * TimeSlot을 비관적 락으로 읽어, 남은 자리 확인과 증가를 한 번에 한 요청만 하게 한다.
+     * 중복 예약 확인도 락을 얻은 뒤에 해야 같은 보호자의 동시 요청을 막을 수 있다.
      */
     @Transactional
     public ReservationDto.Response reserve(ReservationDto.CreateRequest request) {
         Member member = memberRepository.findById(request.memberId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
-        TimeSlot slot = timeSlotRepository.findById(request.timeSlotId())
+        TimeSlot slot = timeSlotRepository.findByIdForUpdate(request.timeSlotId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.TIME_SLOT_NOT_FOUND));
 
         if (reservationRepository.existsByMemberIdAndTimeSlotIdAndStatus(
@@ -57,8 +56,11 @@ public class ReservationService {
 
     @Transactional
     public ReservationDto.Response cancel(Long reservationId, Long memberId) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+        Reservation reservation = reservationRepository.findByIdForUpdate(reservationId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESERVATION_NOT_FOUND));
+        // 자리 수를 바꾸기 전에 TimeSlot도 잠근다. 같은 트랜잭션이라 reservation.getTimeSlot()과 같은 객체다.
+        timeSlotRepository.findByIdForUpdate(reservation.getTimeSlot().getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.TIME_SLOT_NOT_FOUND));
         reservation.cancel(memberId);
         return ReservationDto.Response.from(reservation);
     }

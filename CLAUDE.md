@@ -22,7 +22,7 @@
 | 주차 | 할 일 | 상태 |
 | --- | --- | --- |
 | 1주차 | Spring Boot + JPA 기본 예약 API, 도메인 규칙, 테스트, CI | **완료** (2026-12-11) |
-| 2주차 | 동시 예약 문제를 테스트로 재현 → 해결, 방식별 비교 | 다음 할 일 |
+| 2주차 | 동시 예약 문제를 테스트로 재현 → 해결, 방식별 비교 | 진행 중 (재현, 비관적 락 완료 / 낙관적 락·원자적 UPDATE 비교 남음) |
 | 3주차 | PostgreSQL, Docker, EC2 배포, GitHub Actions 자동 배포 | 예정 |
 
 ### 2주차 진행 방향
@@ -57,7 +57,7 @@ src/main/java/com/yshskek/reservation/
 - 테스트: `./gradlew test`
 - Windows에서 clone할 때 "Filename too long"이 나면 `git config --global core.longpaths true`를 먼저 실행합니다.
 - DB: 개발·테스트는 H2 인메모리(`MODE=PostgreSQL`), 3주차에 PostgreSQL로 바꿀 예정입니다.
-- 현재 테스트 14개가 모두 통과합니다(TimeSlot 단위 4, 예약 서비스 통합 7, MockMvc API 흐름 3).
+- 현재 테스트 18개가 모두 통과합니다(TimeSlot 단위 4, 예약 서비스 통합 7, 동시성 4, MockMvc API 흐름 3).
 
 ## 커밋 규칙
 

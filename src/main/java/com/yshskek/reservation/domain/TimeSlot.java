@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 /**
  * 병원의 진료 시간 한 칸. capacity 명까지 예약할 수 있다.
  *
- * 1주차 구현은 "남은 자리 확인 후 reservedCount 증가"를 그대로 한다.
- * 여러 요청이 동시에 들어오면 정원을 넘길 수 있는데, 이 문제는 2주차에 재현하고 해결한다.
+ * reservedCount를 바꾸는 쪽은 TimeSlotRepository.findByIdForUpdate()로 행을 잠그고 읽어야 한다.
+ * 그냥 읽으면 동시 요청이 같은 값을 보고 정원을 넘길 수 있다.
  */
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"clinic_id", "start_at"}))

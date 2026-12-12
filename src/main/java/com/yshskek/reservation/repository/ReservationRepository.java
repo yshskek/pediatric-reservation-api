@@ -2,11 +2,19 @@ package com.yshskek.reservation.repository;
 
 import com.yshskek.reservation.domain.Reservation;
 import com.yshskek.reservation.domain.ReservationStatus;
+import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
+
+    /** 같은 예약을 동시에 취소하지 못하도록 행을 잠그고 읽는다. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from Reservation r where r.id = :id")
+    Optional<Reservation> findByIdForUpdate(Long id);
 
     boolean existsByMemberIdAndTimeSlotIdAndStatus(
             Long memberId, Long timeSlotId, ReservationStatus status);
