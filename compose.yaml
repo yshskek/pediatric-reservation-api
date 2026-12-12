@@ -1,12 +1,14 @@
-# 로컬 실행용.
+# 로컬과 EC2에서 함께 쓴다. 서버에서는 .env 파일로 DB_PASSWORD와 RESTART_POLICY를 바꾼다.
 # 앱과 DB 함께: docker compose up -d --build
 # DB만(앱은 ./gradlew bootRun으로 실행할 때): docker compose up -d db
 services:
   app:
     build: .
+    restart: ${RESTART_POLICY:-no}
     environment:
       SPRING_PROFILES_ACTIVE: postgres
       DB_URL: jdbc:postgresql://db:5432/reservation
+      DB_PASSWORD: ${DB_PASSWORD:-reservation}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -15,10 +17,11 @@ services:
 
   db:
     image: postgres:17
+    restart: ${RESTART_POLICY:-no}
     environment:
       POSTGRES_DB: reservation
       POSTGRES_USER: reservation
-      POSTGRES_PASSWORD: reservation
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-reservation}
     ports:
       - "127.0.0.1:5432:5432" # 내 PC에서만 접속할 수 있다.
     volumes:
